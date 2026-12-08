@@ -1,0 +1,37 @@
+# ==========================================
+# Phase 3: HistDiST 2nd Fine-tuning Cycle
+# ==========================================
+model_name: histdist
+
+# --- Training dynamics ---
+num_epochs: 400
+batch_size: 16
+lr: 5.0e-5
+warmup_steps: 1500
+eta_min: 1.0e-7
+weight_decay: 1.0e-2
+
+# --- Model & Arch ---
+resolution: 512
+use_ema: true
+ema_decay: 0.9999
+gradient_accumulation_steps: 1
+mixed_precision: "fp16"
+
+# --- Diffusion ---
+num_train_timesteps: 1000
+beta_schedule: "linear"
+prediction_type: "epsilon"
+lambda_mse: 0.7
+lambda_mae: 0.3
+snr_gamma: 5.0
+
+# --- Curricula & Weighting ---
+bias_he_ihc: 1.0
+stained_translation_weight: 2.0
+
+# --- Checkpointing ---
+checkpoint_dir: null
+save_every: 25
+val_every_n_epochs: 5
+reset_scheduler: true

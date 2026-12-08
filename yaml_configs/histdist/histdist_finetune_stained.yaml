@@ -1,0 +1,67 @@
+# ============================================================
+# HistDiST — Fase 2: Fine-tuning per distinzione stained/unstained
+# ============================================================
+# Da usare DOPO un training normale (fase 1, 200 epoche).
+# Parte dal best checkpoint della fase 1 con un LR schedule fresco.
+#
+# IMPORTANTE:
+#   - num_epochs è ASSOLUTO (200 fase1 + 50 fase2 = 250)
+#   - reset_scheduler: true → ignora lo schedule salvato nel checkpoint,
+#     riparte da lr=5e-5 con una nuova cosine decay sulle 50 epoche rimanenti
+#
+# Usage:
+#   sbatch train_histdist.slurm 0 \
+#     --config yaml_configs/histdist/histdist_finetune_stained.yaml \
+#     resume_from_checkpoint=/path/to/fase1/fold_0/best
+# ============================================================
+
+# --- Model ---
+pretrained_model_name_or_path: "botp/stable-diffusion-v1-5"
+phikon_model_id: "owkin/phikon"
+vae_scale_factor: 0.18215
+load_phikon: false
+
+# --- Data ---
+dataset_root: null
+phikon_cache_dir: null
+batch_size: 16
+num_workers: 8
+balanced_sampling: true
+balanced_num_samples: 20000
+
+# --- Training ---
+# num_epochs è ASSOLUTO: 200 (fase 1) + 50 (fase 2) = 250
+num_epochs: 300
+lr: 1.0e-4              # LR basso: stiamo raffinando, non trainando da zero
+weight_decay: 1.0e-2
+warmup_steps: 1500      # Capped a 3 epoche — protegge il checkpoint iniziale
+eta_min: 1.0e-7
+snr_gamma: 5.0
+ema_decay: 0.999
+lambda_mse: 0.7
+lambda_mae: 0.3
+
+# --- LR schedule reset ---
+# true = ignora il scheduler salvato nel checkpoint e riparte con lr fresco
+reset_scheduler: true
+
+# --- Joint task balance ---
+bias_he_ihc: 1.0
+
+# --- Stained translation weight ---
+stained_translation_weight: 3.0
+
+# --- Checkpointing ---
+checkpoint_dir: null
+save_every: 10
+val_every_n_epochs: 10
+resume_from_checkpoint: null   # Override at runtime
+
+# --- Logging ---
+wandb_project: "histdist"
+wandb_entity: null
+run_name: "HistDiST_finetune_stained"
+sample_log_every_n_epochs: 10
+label_names:
+  - "unstained"
+  - "stained"

@@ -1,0 +1,58 @@
+# ============================================================
+# HistDiST — Default config (paper hyperparameters)
+# ============================================================
+# Ref: Großkopf et al. 2025, arxiv 2505.06793
+# Baseline: Stable Diffusion v1.5 fine-tuned
+# ============================================================
+
+# --- Model ---
+pretrained_model_name_or_path: "botp/stable-diffusion-v1-5"
+phikon_model_id: "owkin/phikon"
+vae_scale_factor: 0.18215
+load_phikon: false          # false = use phikon_cache_dir
+
+# --- Data ---
+dataset_root: null          # Override a runtime
+phikon_cache_dir: null      # Override a runtime (precomputed Phikon embeddings)
+batch_size: 16
+num_workers: 8
+balanced_sampling: true     # WeightedRandomSampler — 50/50 stained/unstained
+balanced_num_samples: 20000 # Step fissi per epoca (uguale per tutti i fold)
+
+# --- Training ---
+num_epochs: 200
+lr: 2.5e-4
+weight_decay: 1.0e-2
+warmup_steps: 1500          # Capped a 3 epoche in trainer (3 * steps_per_epoch)
+eta_min: 1.0e-6
+snr_gamma: 5.0              # Min-SNR-gamma (paper: 5)
+ema_decay: 0.999
+lambda_mse: 0.7
+lambda_mae: 0.3
+
+# --- Joint task balance ---
+# 0.0 = solo H&E generation, 1.0 = solo IHC translation
+# Fase 1 (training normale): 0.5 — lascia che il modello impari a generare prima
+# Fase 2 (fine-tuning): 0.8 (da passare via CLI o YAML separato)
+bias_he_ihc: 0.5
+
+# --- Stained translation weight ---
+# Moltiplica la loss per i campioni stained (label=1) durante la traslazione IHC.
+# 1.0 = disabilitato. Aumentare in fase 2 (es. 3.0) per spingere la distinzione.
+# In fase 1 mantieni 1.0: il modello deve prima imparare a generare.
+stained_translation_weight: 1.0
+
+# --- Checkpointing ---
+checkpoint_dir: null        # Override at runtime
+save_every: 15
+val_every_n_epochs: 15
+resume_from_checkpoint: null
+
+# --- Logging ---
+wandb_project: "histdist"
+wandb_entity: null
+run_name: "HistDiST_default"
+sample_log_every_n_epochs: 15
+label_names:
+  - "unstained"
+  - "stained"

@@ -1,0 +1,65 @@
+# UNIStainNet — Paper Original (unconditional discriminator)
+#
+# This is the configuration prescribed by the UNIStainNet paper (arXiv:2603.12716).
+# Uses an UNCONDITIONAL discriminator (IHC-only input) as the paper argues that
+# a conditional disc on misaligned H&E/IHC pairs learns to accept spatial
+# inconsistency as "real". Paper loss weights: λFM=10, λL1=1, λedge=0.5, λDAB=0.2.
+#
+# NOTE: in your Group 21 report you tested this vs. the conditional-disc config
+# (run_report.yaml) and found run_report had substantially higher DAB recall.
+# Train run_report first. Use this only to verify if patches_v4 changes the outcome.
+#
+# Paper reference: UNIStainNet (arXiv:2603.12716v1)
+
+# ── Data / Folds ─────────────────────────────────────────────────────────────
+splits_dir: "yaml_configs/splits"
+dab_ratio_column:   "dab_ratio_512_tissue"
+dab_high_threshold: 0.02
+balanced_num_samples: 20000
+
+# ── Training ─────────────────────────────────────────────────────────────────
+batch_size:   4
+num_epochs:   50
+precision:    "bfloat16"
+gen_lr:       0.0001
+disc_lr:      0.0004
+warmup_steps: 1000
+adversarial_start_step: 2000
+
+# ── Adversarial — UNCONDITIONAL discriminator (paper) ────────────────────────
+adversarial_weight:  0.0    # OFF: conditional MultiScaleDisc disabled
+uncond_disc_weight:  1.0    # ON:  unconditional IHC-only PatchDisc
+feat_match_weight:   10.0   # paper λFM=10.0
+
+# ── Spatial supervision (paper values) ───────────────────────────────────────
+l1_lowres_weight:    1.0    # paper λL1=1.0 — L1 at 64px
+he_edge_weight:      0.5    # paper λedge=0.5
+
+# ── Perceptual ───────────────────────────────────────────────────────────────
+lpips_weight:        1.0
+lpips_256_weight:    0.5
+lpips_512_weight:    0.0    # disabled (not in paper)
+
+# ── DAB stain accuracy ────────────────────────────────────────────────────────
+dab_intensity_weight:    0.2   # paper λDAB=0.2
+dab_wasserstein_weight:  0.0
+dab_sharpness_weight:    0.0
+
+# ── Regularization ────────────────────────────────────────────────────────────
+r1_weight:  10.0
+crop_disc_weight: 0.0
+bg_white_weight:  0.0
+
+# ── CFG dropout ──────────────────────────────────────────────────────────────
+cfg_drop_class_prob: 0.10
+cfg_drop_uni_prob:   0.10
+cfg_drop_both_prob:  0.05
+
+# ── Checkpointing / logging ───────────────────────────────────────────────────
+checkpoint_dir: "weights/unistainnet/run4"
+save_every:     5
+val_every_n_epochs: 5
+wandb_project:  "Histomorph-Virtual-Staining"
+wandb_run_name: "UNIStainNet-Run4"
+resume_from_checkpoint: null
+

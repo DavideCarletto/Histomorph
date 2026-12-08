@@ -1,0 +1,106 @@
+# UNIStainNet — Final Variant (single decisive attempt, replaces the old run6/dab_fix slot)
+#
+# Base: run_report.yaml (best validated config from Group 21 report: conditional disc,
+# highest DAB recall). This stacks every change identified as high-probability-of-benefit
+# from a code-level audit of src/train/UNIStainNet/trainer.py (not just the paper text) —
+# not meant to isolate single variables, meant to be the one shot that ships tonight.
+#
+# What changes vs run_report and WHY each is expected to help:
+#
+#   1. he_edge_weight: 0 -> 0.5 (paper value)
+#      run_report killed this together with L1 for "misalignment noise" reasons, but
+#      compute_he_edge_loss() targets the H&E INPUT, not the IHC ground truth — it is
+#      pixel-aligned with the generator's own conditioning image by construction, so it
+#      carries none of the 10-50px consecutive-section misalignment noise that justified
+#      removing L1. Likely responsible for the loss of morphological sharpness / the
+#      "diffuse brown" look. High confidence, zero misalignment risk.
+#
+#   2. dab_intensity_weight: 0.1 -> 0.2 (paper value)
+#      run_report halved this from the paper's 0.2. DAB undercoloring was already a
+#      known problem even at 0.2 (paper_uncond_disc: dab_pos_ratio 0.187 vs GT 0.289),
+#      so halving it further, on top of removing L1/edge (which also carried some
+#      intensity signal), likely made undercoloring worse. Restoring it is low-risk.
+#
+#   3. dab_wasserstein_weight: 0 -> 0.2 (new)
+#      Never used in run_report. Per the trainer's own docstring this operates at 64px
+#      SPECIFICALLY to be robust to the 10-50px misalignment (8x downsample -> ~6px,
+#      sub-pixel at that scale). Directly targets the diagnosed compressed/undercolored
+#      DAB dynamic range from the WSI threshold recalibration work. High confidence.
+#
+#   4. dab_sharpness_weight: 0 -> 0.25 (new, never tried in ANY run so far)
+#      Docstring: "penalizes diffuse brown, rewards membrane-localized DAB" — this is
+#      the loss built for exactly the "colora tutto di marrone diffuso" complaint. It's
+#      a per-image gradient/variance statistic, alignment-free by construction.
+#
+#   5. feat_match_weight: 0 -> 5.0 (new, moderate — paper uses 10.0 but paper pairs it
+#      with an unconditional disc; halved here since it's untested with a conditional
+#      disc as the primary adversarial signal)
+#      Paper's single largest loss weight, meant to stabilize adversarial training and
+#      reduce mode collapse/artifacts. trainer.py computes FM against a SEPARATE
+#      unconditional discriminator purely as a feature-matching reference (uncond_disc
+#      is auto-created when feat_match_weight > 0); it does NOT add a second competing
+#      adversarial signal to the generator (uncond_disc_weight stays 0.0). Medium
+#      confidence — best available stabilizer we haven't tried, low downside since it's
+#      only a feature-statistics match, not a pixel-exact or fully adversarial term.
+#
+# What stays OFF and why: l1_lowres_weight (the one genuinely misalignment-sensitive
+# loss — target is IHC pixel-wise, correctly removed by run_report). adversarial_weight
+# / uncond_disc_weight unchanged (conditional disc is run_report's validated winner).
+#
+# Risk to watch during training: 3 DAB-focused losses stacked at once (intensity +
+# wasserstein + sharpness) could push toward OVER-coloring instead of under-coloring
+# if they compound too aggressively — check train/dab_* curves and val sample grids on
+# wandb early (first ~10 epochs) rather than waiting for the full 50.
+#
+# ── Data / Folds ─────────────────────────────────────────────────────────────
+splits_dir: "yaml_configs/splits"
+dab_ratio_column:         "dab_ratio_512_tissue"
+dab_high_threshold:       0.02
+balanced_num_samples:     20000
+target_dab_high_fraction: 0.5
+
+# ── Training ─────────────────────────────────────────────────────────────────
+batch_size:   4
+num_epochs:   50
+precision:    "bfloat16"
+gen_lr:       0.0001
+disc_lr:      0.0004
+warmup_steps: 1000
+adversarial_start_step: 2000
+
+# ── Adversarial — CONDITIONAL discriminator (run_report's validated choice) ──
+adversarial_weight:  1.0
+uncond_disc_weight:  0.0
+feat_match_weight:   5.0    # NEW — stabilizer, sourced from a separate uncond disc
+
+# ── Spatial supervision ───────────────────────────────────────────────────────
+l1_lowres_weight:    0.0    # OFF — genuinely misalignment-sensitive (target=IHC)
+he_edge_weight:      0.5    # RESTORED — target=H&E, pixel-aligned, misalignment-immune
+
+# ── Perceptual ───────────────────────────────────────────────────────────────
+lpips_weight:        1.0
+lpips_256_weight:    0.5
+lpips_512_weight:    0.0
+
+# ── DAB stain accuracy ─────────────────────────────────────────────────────────
+dab_intensity_weight:   0.2    # restored to paper value (run_report had 0.1)
+dab_wasserstein_weight: 0.2    # NEW — misalignment-robust distribution match
+dab_sharpness_weight:   0.25   # NEW — never tried before, targets diffuse-brown
+
+# ── Regularization ────────────────────────────────────────────────────────────
+r1_weight:         10.0
+crop_disc_weight:  0.0
+bg_white_weight:   0.05
+
+# ── CFG dropout ──────────────────────────────────────────────────────────────
+cfg_drop_class_prob: 0.10
+cfg_drop_uni_prob:   0.10
+cfg_drop_both_prob:  0.05
+
+# ── Checkpointing / logging ───────────────────────────────────────────────────
+checkpoint_dir:     "weights/unistainnet/final_variant"
+save_every:         5
+val_every_n_epochs: 5
+wandb_project:      "Histomorph-Virtual-Staining"
+wandb_run_name:     "UNIStainNet-FinalVariant"
+resume_from_checkpoint: null

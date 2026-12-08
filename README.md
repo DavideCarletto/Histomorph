@@ -1,0 +1,165 @@
+# HistoMorph
+
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/downloads/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.1%2B-ee4c2c.svg)](https://pytorch.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+## Overview
+
+Diagnosing Primary Aldosteronism (PA) in adrenal pathology depends on locating small aldosterone-producing nodules. In clinical practice this requires CYP11B2 immunohistochemistry (IHC), where brown DAB staining marks functional areas. HistoMorph explores whether generative models can synthesize CYP11B2 IHC directly from routine H&E Whole Slide Images (WSIs), and whether those virtual stains are reliable enough to measure primary/secondary nodule diameters and the B2Ratio at the whole-slide scale.
+
+We evaluated four different architectures in 4-fold cross-validation on a private cohort of 22 patients:
+
+- **MCCL**: adversarial GAN with Prov-GigaPath teacher supervision and HED color deconvolution.
+- **UNIStainNet**: SPADE-UNet conditioned on spatial tokens extracted from the frozen UNI encoder.
+- **SwinStainNet (SwinNet)**: deterministic dual-branch network combining CTransPath features with a full-resolution U-Net.
+- **HistDiST**: Latent Diffusion (Stable Diffusion v1.5) conditioned on Phikon embeddings.
+
+The main finding is a clear gap between patch-level metrics and whole-slide clinical usability. SwinStainNet achieves the strongest tile-level reconstruction scores (PSNR, SSIM, SCM, MAE, RMSE), yet at the WSI level it hallucinates diffuse DAB signal across non-functional tissue. UNIStainNet is the only model showing a statistically significant correlation on primary nodule diameter across all evaluated patients, though absolute error remains too high for clinical use. Secondary sub-centimeter nodules and the resulting B2Ratio break down across all four models.
+
+All quantitative results, 4-fold tables, statistical tests, and ablations are reported in [`docs/histomorph.pdf`](docs/histomorph.pdf).
+
+## Pipeline
+
+![HistoMorph End-to-End Pipeline](assets/examples/pipeline_overview.svg)
+
+The workflow goes from raw gigapixel slides to macroscopic biomarker measurements in four steps:
+
+1. **WSI alignment and patching** (`src/research/preprocessing/`): consecutive H&E and IHC slides are registered with VALIS (rigid followed by non-rigid alignment), masked for tissue, tiled into 512x512 patches, and split at the patient level across 4 folds.
+2. **Model training** (`src/models/`, `scripts/train/`): each architecture is trained to map H&E tiles to CYP11B2 IHC.
+3. **Whole-slide inference** (`infer.py`, `src/research/estimate/`): trained models process full gigapixel slides using overlapping tiles with Gaussian blending, then write pyramidal `.ome.tiff` virtual IHC slides via `pyvips`.
+4. **Nodule extraction and clinical evaluation** (`scripts/eval/`): HED deconvolution isolates DAB-positive regions, extracts maximum Feret diameters for primary and secondary nodules, and compares the estimated B2Ratio against clinical ground truth.
+
+<details>
+<summary><b>Architecture diagrams</b></summary>
+
+| MCCL | UNIStainNet |
+| :---: | :---: |
+| ![MCCL](assets/architectures/mccl.svg) | ![UNIStainNet](assets/architectures/unistainnet.svg) |
+
+| SwinStainNet | HistDiST |
+| :---: | :---: |
+| ![SwinStainNet](assets/architectures/swinstainnet.svg) | ![HistDiST](assets/architectures/histdist.svg) |
+
+</details>
+
+## Qualitative Examples
+
+The hospital cohort used in the paper cannot be redistributed for privacy and GDPR reasons.
+
+**TODO:** Add qualitative virtual-staining grid comparing MCCL, SwinStainNet, HistDiST, and UNIStainNet on public adrenal H&E slides (TCGA-ACC) in `assets/examples/`.
+
+## Tech Stack and HPC Infrastructure
+
+- **Deep Learning & Training**: PyTorch, Hugging Face Accelerate (multi-GPU DDP, `bf16` mixed precision), PyTorch Lightning, Diffusers, `timm`, LPIPS, Weights & Biases.
+- **Pathology Foundation Models**: UNI (ViT-L/16), Prov-GigaPath, CTransPath, Phikon, Stable Diffusion v1.5.
+- **Whole-Slide Imaging**: VALIS (rigid and non-rigid WSI registration), OpenSlide, `pyvips`, `tifffile`, Zarr, OME-TIFF pyramidal streaming, scikit-image (HED color deconvolution).
+- **Compute & Orchestration**: Trained and evaluated across 4-fold cross-validation on Politecnico di Torino's **Legion HPC cluster** using **SLURM** batch pipelines (`scripts/train/*/slurm/`, `scripts/eval/slurm/`) on multi-GPU **NVIDIA A40** nodes, with local single-GPU inference verified on a 12 GB RTX 5070 Ti.
+
+## Setup and Reproducibility
+
+### Installation
+
+Python 3.9+ required. Using [`uv`](https://docs.astral.sh/uv/):
+
+```bash
+git clone https://github.com/DavideCarletto/Histomorph.git
+cd Histomorph
+
+uv venv .venv --python 3.12
+source .venv/bin/activate
+
+# Install PyTorch matching your CUDA version (example: CUDA 12.8)
+uv pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+
+# Install HistoMorph with WSI extras (requires system libopenslide0 and libvips42)
+uv pip install -e ".[wsi]"
+```
+
+Create `.env` from the template and add your Hugging Face token if you plan to run models with gated backbones (UNI, Prov-GigaPath):
+
+```bash
+cp .env.template .env
+```
+
+### Running Inference
+
+Because the 4-fold checkpoints were trained on private clinical slides, model weights are not hosted publicly; they can be shared for non-commercial academic research upon request. Once placed under `weights/` (`weights/{mccl,unistainnet,swinstainnet,histdist}/`), `infer.py` handles single images, tile folders, or full WSIs (`.svs`, `.ome.tiff`):
+
+```bash
+# Single tile
+python infer.py \
+  --model unistainnet \
+  --checkpoint weights/unistainnet/last.ckpt \
+  --input data/tcga_tiles/tile_00.png \
+  --output outputs/tiles/unistainnet/
+
+# Folder of tiles
+python infer.py \
+  --model mccl \
+  --checkpoint weights/mccl/ \
+  --input data/tcga_tiles/ \
+  --output outputs/tiles/mccl/ \
+  --batch_size 4
+
+# Full WSI (.svs to pyramidal .ome.tiff)
+python infer.py \
+  --model swinstainnet \
+  --checkpoint weights/swinstainnet/best_model.pt \
+  --input data/tcga_wsi/adrenal_slide.svs \
+  --output outputs/wsi/adrenal_pred_IHC.ome.tiff \
+  --level 1 \
+  --batch_size 4
+```
+
+### Preprocessing, Training, and Evaluation
+
+1. **Registration, patching, and splits** (`src/research/preprocessing/`):
+   ```bash
+   python src/research/preprocessing/align_wsi.py --help
+   python src/research/preprocessing/align_wsi_non_rigid.py --help
+   python src/research/preprocessing/extract_patches.py --help
+   python src/research/preprocessing/make_splits.py --help
+   ```
+   When running VALIS on GPU, apply the upstream compatibility patch first with `python scripts/setup/fix_valis_bug.py`.
+
+2. **Training** (`scripts/train/`):
+   ```bash
+   # UNIStainNet (PyTorch Lightning)
+   python scripts/train/UNIStainNet/train.py \
+     --config yaml_configs/unistainnet/run_report.yaml
+
+   # MCCL, SwinStainNet, HistDiST (Accelerate)
+   accelerate launch --config_file yaml_configs/accelerate_a40_1gpu.yaml \
+     scripts/train/MCCL/train_mccl_complete.py \
+     --config yaml_configs/mccl/mccl_experiment.yaml
+   ```
+
+3. **4-fold evaluation** (`scripts/eval/`):
+   - Patch metrics: `01_run_inference.py` followed by `02_full_eval.py`.
+   - WSI clinical metrics: `03_run_wsi_inference.py`, `04_run_nodule_extraction.py`, `07_optimize_thresholds.py`, `08_pool_fold_predictions.py`, and `05_wsi_eval.py`.
+
+## Repository Layout
+
+```text
+HistoMorph/
+├── infer.py            # CLI for tile and WSI inference across all four models
+├── pyproject.toml      # Package metadata and dependencies
+├── src/                # Models, trainers, dataloaders, WSI preprocessing, and metrics
+├── scripts/
+│   ├── train/          # 4-fold training entrypoints and SLURM scripts
+│   ├── eval/           # Batch patch/WSI inference, nodule extraction, and B2Ratio evaluation
+│   └── setup/          # Environment and VALIS setup helpers
+├── yaml_configs/       # Model and Accelerate YAML configs
+├── weights/            # Local model checkpoints (gitignored)
+├── data/               # Input slides and tiles (gitignored)
+├── outputs/            # Generated predictions (gitignored)
+├── docs/               # Final report (histomorph.pdf) and metric notes
+└── assets/             # Architecture diagrams and public examples
+```
+
+## Authors and License
+
+Davide Carletto, Federico Carollo, Luigi Gonnella, and Dorotea Monaco (Politecnico di Torino, DAUIN).
+
+Released under the MIT License (see [`LICENSE`](LICENSE)). Upstream foundation models (UNI, Prov-GigaPath, Phikon, CTransPath, Stable Diffusion v1.5) remain subject to their respective licenses.

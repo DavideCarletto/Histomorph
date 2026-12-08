@@ -1,0 +1,73 @@
+# UNIStainNet — Run Report (= best config from Group 21 MLIA report)
+#
+# This is the configuration that was evaluated and reported in Section IV-B of
+# the Group 21 MLIA paper. It was selected over the paper-aligned unconditional
+# discriminator configuration because it achieves substantially higher recall
+# on densely CYP11B2-positive tissue (Dice 0.367, IoU 0.225, Recall 0.391).
+#
+# Key design choices (as described in the report):
+#   - CONDITIONAL discriminator (adversarial_weight=1.0, uncond_disc_weight=0.0)
+#   - Spatial L1, edge, and feature-matching terms are all OFF
+#   - λDAB = 0.1 (light DAB intensity supervision)
+#   - 50/50 positive/negative sampling (patches_v4 calibration by Luigi)
+#     NOTE: the old report used 30/70 on the old dataset. 0.5 is the value
+#     Luigi calibrated for patches_v4 and used in MCCL final training.
+#     Set target_dab_high_fraction: 0.30 here if you want to replicate exactly.
+#
+# START HERE before exploring run4 / run6.
+#
+# Pipeline: patches_v4 | dab_ratio_512_tissue | threshold=0.02 | 20k samples/epoch
+
+# ── Data / Folds ─────────────────────────────────────────────────────────────
+splits_dir: "yaml_configs/splits"
+dab_ratio_column:         "dab_ratio_512_tissue"
+dab_high_threshold:       0.02
+balanced_num_samples:     20000
+target_dab_high_fraction: 0.5    # change to 0.30 to replicate old report exactly
+
+# ── Training ─────────────────────────────────────────────────────────────────
+batch_size:   4
+num_epochs:   50
+precision:    "bfloat16"
+gen_lr:       0.0001
+disc_lr:      0.0004
+warmup_steps: 1000
+adversarial_start_step: 2000
+
+# ── Adversarial — CONDITIONAL discriminator (report's best) ──────────────────
+adversarial_weight:  1.0    # ON: conditional MultiScaleDisc (H&E+IHC input)
+uncond_disc_weight:  0.0    # OFF: unconditional IHC-only disc
+
+# ── All spatial / FM losses OFF (as in the report) ───────────────────────────
+feat_match_weight:   0.0
+l1_lowres_weight:    0.0
+he_edge_weight:      0.0
+
+# ── Perceptual ───────────────────────────────────────────────────────────────
+lpips_weight:        1.0
+lpips_256_weight:    0.5
+lpips_512_weight:    0.0
+
+# ── DAB stain accuracy ────────────────────────────────────────────────────────
+dab_intensity_weight:    0.1   # paper default; report used this (not 0.2)
+dab_wasserstein_weight:  0.0
+dab_sharpness_weight:    0.0
+
+# ── Regularization ────────────────────────────────────────────────────────────
+r1_weight:         10.0
+crop_disc_weight:  0.0
+bg_white_weight:   0.05   # minor: push background toward white
+
+# ── CFG dropout ──────────────────────────────────────────────────────────────
+cfg_drop_class_prob: 0.10
+cfg_drop_uni_prob:   0.10
+cfg_drop_both_prob:  0.05
+
+# ── Checkpointing / logging ───────────────────────────────────────────────────
+checkpoint_dir:     "weights/unistainnet/run_report"
+save_every:         5
+val_every_n_epochs: 5
+wandb_project:      "Histomorph-Virtual-Staining"
+wandb_run_name:     "UNIStainNet-RunReport"
+resume_from_checkpoint: null
+
