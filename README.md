@@ -43,12 +43,6 @@ The workflow goes from raw gigapixel slides to macroscopic biomarker measurement
 
 </details>
 
-## Qualitative Examples
-
-The hospital cohort used in the paper cannot be redistributed for privacy and GDPR reasons.
-
-**TODO:** Add qualitative virtual-staining grid comparing MCCL, SwinStainNet, HistDiST, and UNIStainNet on public adrenal H&E slides (TCGA-ACC) in `assets/examples/`.
-
 ## Tech Stack and HPC Infrastructure
 
 - **Deep Learning & Training**: PyTorch, Hugging Face Accelerate (multi-GPU DDP, `bf16` mixed precision), PyTorch Lightning, Diffusers, `timm`, LPIPS, Weights & Biases.
