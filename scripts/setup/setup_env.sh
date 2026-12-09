@@ -30,8 +30,8 @@ echo "========================================="
 # Install PyTorch with CUDA 12.8 support
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
 
-echo "Installing remaining dependencies..."
-pip install -r requirements.txt
+echo "Installing HistoMorph and WSI dependencies from pyproject.toml..."
+pip install -e ".[wsi]"
 
 echo "========================================="
 echo "Installation successfully finished!"

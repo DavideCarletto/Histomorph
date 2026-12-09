@@ -217,7 +217,7 @@ class HistDiSTTrainer:
             self.accelerator.load_state(self.resume_from_checkpoint)
             custom_path = os.path.join(self.resume_from_checkpoint, "custom_state.pt")
             if os.path.exists(custom_path):
-                state = torch.load(custom_path, map_location=self.device)
+                state = torch.load(custom_path, map_location=self.device, weights_only=False)
                 self.start_epoch = state.get("epoch", 0)
                 self.best_val_loss = state.get("best_val_loss", float("inf"))
                 self.best_epoch = state.get("best_epoch", 0)

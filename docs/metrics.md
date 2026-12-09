@@ -118,46 +118,26 @@
 
 
 
-python src/evaluation/patch/patch_evaluate.py `
-  --gt_dir "src/data/patched_CASI_CYP/CASE_001.__1/IHC" `
-  --pred_dir "src/data/patched_CASI_CYP/CASE_001.__1/IHC" `
-  --output_csv "outputs/patch_metrics.csv" `
-  --summary_csv "outputs/patch_summary.csv" `
+## Example CLI usage
+
+```bash
+python src/evaluation/patch/patch_evaluate.py \
+  --gt_dir "data/patches/CASE_001/IHC" \
+  --pred_dir "outputs/predictions/CASE_001/pred" \
+  --output_csv "outputs/patch_metrics.csv" \
+  --summary_csv "outputs/patch_summary.csv" \
   --limit 20
 
-
-
-  python src/evaluation/region/region_evaluate.py `
-  --gt_root "src/data/patched_CASI_CYP" `
-  --pred_root "src/data/patched_CASI_CYP" `
-  --gt_subdir "IHC" `
-  --pred_subdir "IHC" `
-  --output_dir "outputs/region_eval" `
-  --downsample 4 `
-  --dilate_radius 1 `
-  --boundary_tol 2 --max_distance 25 --iou_threshold 0.1  --case_ids "CASE_001.__1"
-
-
-  python src/evaluation/plots/plot_results.py `
-  --output_dir "outputs/plots" `
-  --patch_csvs "outputs/patch_metrics.csv" `
-  --region_csvs "outputs/region_eval/region_metrics.csv" `
-  --morph_csv "outputs/region_eval/morphology_metrics.csv"
-
-
-  python src/evaluation/distribution/distribution_evaluate.py `
-  --gt_dir "src/data/patched_CASI_CYP/CASE_001.__1/IHC" `
-  --pred_dir "outputs/model_predictions/CASE_001.__1/IHC" `
-  --output_dir "outputs/distribution_eval" `
-  --batch_size 16 `
-  --pathfid_model "hf-hub:MahmoodLab/uni"
-
-  # Alternative PathFID encoder if GigaPath access is available:
-  # --pathfid_model "hf-hub:prov-gigapath/prov-gigapath"
-
-
-  python src/evaluation/report/report.py `
-  --output_path "outputs/eval_report.md" `
-  --patch_summary "outputs/patch_summary.csv" `
-  --region_summary "outputs/region_eval/region_summary.csv" `
-  --morph_summary "outputs/region_eval/morphology_summary.csv"
+python src/evaluation/region/region_evaluate.py \
+  --gt_root "data/patches" \
+  --pred_root "outputs/predictions" \
+  --gt_subdir "IHC" \
+  --pred_subdir "pred" \
+  --output_dir "outputs/region_eval" \
+  --downsample 4 \
+  --dilate_radius 1 \
+  --boundary_tol 2 \
+  --max_distance 25 \
+  --iou_threshold 0.1 \
+  --case_ids "CASE_001"
+```

@@ -274,7 +274,7 @@ class CTransPathFeatureEncoder(nn.Module):
 
             state_dict = load_file(checkpoint_path)
         else:
-            state_dict = torch.load(checkpoint_path, map_location="cpu")
+            state_dict = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
             if isinstance(state_dict, dict):
                 state_dict = state_dict.get("state_dict", state_dict.get("model", state_dict))
 

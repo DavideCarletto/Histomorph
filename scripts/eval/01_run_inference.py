@@ -198,6 +198,12 @@ def parse_args():
         default=1.0,
         help="UNIStainNet only: CFG scale. 1.0=legacy unconditional (null-class), >1.0 extrapolates toward the DAB-positive class",
     )
+    p.add_argument(
+        "--config",
+        type=str,
+        default=None,
+        help="Optional YAML config path (used by SwinStainNet).",
+    )
 
     return p.parse_args()
 
@@ -212,6 +218,8 @@ def main():
     kwargs = {}
     if args.checkpoint:
         kwargs["checkpoint"] = args.checkpoint
+    if args.config:
+        kwargs["config"] = args.config
     if args.model.strip().lower() == "unistainnet":
         kwargs["guidance_scale"] = args.guidance_scale
 

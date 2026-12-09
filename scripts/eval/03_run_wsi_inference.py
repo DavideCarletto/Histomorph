@@ -79,6 +79,8 @@ def main():
     p.add_argument("--phikon_cache_dir", default=None, help="Used for HistDiST embeddings")
     p.add_argument("--guidance_scale", type=float, default=1.0,
                    help="UNIStainNet only: CFG scale. 1.0=legacy unconditional (null-class), >1.0 extrapolates toward the DAB-positive class")
+    p.add_argument("--config", type=str, default=None,
+                   help="Optional YAML config path (used by SwinStainNet).")
     
     # Parallelism within a single fold
     p.add_argument("--start", type=int, default=None, help="First case index to process (inclusive, 0-based). Default: 0.")
@@ -91,6 +93,8 @@ def main():
     kwargs = {}
     if args.checkpoint:
         kwargs["checkpoint"] = args.checkpoint
+    if args.config:
+        kwargs["config"] = args.config
     if args.phikon_cache_dir:
         kwargs["phikon_cache_dir"] = args.phikon_cache_dir
     if args.model.strip().lower() == "unistainnet":

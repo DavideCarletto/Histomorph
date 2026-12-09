@@ -1,6 +1,6 @@
 # HistoMorph
 
-[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/downloads/)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.1%2B-ee4c2c.svg)](https://pytorch.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
@@ -60,7 +60,7 @@ The hospital cohort used in the paper cannot be redistributed for privacy and GD
 
 ### Installation
 
-Python 3.9+ required. Using [`uv`](https://docs.astral.sh/uv/):
+Python 3.10+ required. Using [`uv`](https://docs.astral.sh/uv/):
 
 ```bash
 git clone https://github.com/DavideCarletto/Histomorph.git

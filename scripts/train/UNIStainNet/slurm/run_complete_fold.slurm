@@ -141,5 +141,5 @@ echo "   Checkpoints: $NETWORK_CHECKPOINTS"
 echo ""
 echo "To run inference + eval on all folds once training is done:"
 echo "   sbatch --export=ALL,RUN_TAG=${RUN_TAG} \\"
-echo "     scripts/train/UNIStainNet/slurm/01_patch_infer_eval.slurm"
+echo "     scripts/eval/slurm/unistainnet/01_patch_infer_eval.slurm"
 

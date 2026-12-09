@@ -45,9 +45,10 @@ class MCCLModel(nn.Module):
             # We use num_classes=0 to get the raw feature embeddings instead of classification logits
             encoder = timm.create_model("hf_hub:prov-gigapath/prov-gigapath", pretrained=True, num_classes=0)
         except Exception as e:
-            print(f"Failed to load Gigapath. Ensure 'timm' is installed. Error: {e}")
-            # Fallback to a standard ResNet50 if Gigapath fails to download, mimicking the tile encoder
-            encoder = timm.create_model("resnet50", pretrained=True, num_classes=0)
+            raise RuntimeError(
+                "Failed to load Prov-GigaPath ('hf_hub:prov-gigapath/prov-gigapath'). "
+                "Ensure 'timm' is installed and HF_TOKEN is configured with access to the gated repository."
+            ) from e
         
         # FREEZE the foundation model - we only distill from it, we don't train it
         encoder.eval() # Ensure dropout/batchnorm are in eval mode

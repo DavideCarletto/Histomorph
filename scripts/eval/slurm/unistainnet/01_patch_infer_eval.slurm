@@ -19,7 +19,7 @@
 #
 # Usage:
 #   sbatch --export=ALL,RUN_TAG=run_report \
-#     scripts/train/UNIStainNet/slurm/01_patch_infer_eval.slurm
+#     scripts/eval/slurm/unistainnet/01_patch_infer_eval.slurm
 #
 # RUN_TAG must match the config filename used for training
 # (yaml_configs/unistainnet/<RUN_TAG>.yaml), since that's how

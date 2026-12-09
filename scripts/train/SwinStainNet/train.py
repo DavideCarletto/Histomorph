@@ -286,7 +286,7 @@ def _load_weight_file(path: str) -> dict:
             ) from exc
         return load_file(path, device="cpu")
 
-    checkpoint = torch.load(path, map_location="cpu")
+    checkpoint = torch.load(path, map_location="cpu", weights_only=False)
     if isinstance(checkpoint, dict):
         for key in ("state_dict", "model_state_dict", "model"):
             value = checkpoint.get(key)

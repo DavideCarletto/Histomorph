@@ -102,7 +102,7 @@ class MCCLTrainer:
             self.accelerator.load_state(self.resume_from_checkpoint)
             custom_path = os.path.join(self.resume_from_checkpoint, "custom_state.pt")
             if os.path.exists(custom_path):
-                custom = torch.load(custom_path, map_location=self.device)
+                custom = torch.load(custom_path, map_location=self.device, weights_only=False)
                 self.current_epoch = custom.get("next_epoch", custom.get("epoch", 0))
                 self.best_val_loss = custom.get("best_val_loss", float("inf"))
             self.accelerator.print(f"Restored at epoch {self.current_epoch}")

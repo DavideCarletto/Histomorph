@@ -94,7 +94,11 @@ def generate_histdist(tiles_np: np.ndarray, num_steps_inversion: int = 50, num_s
     tiles_t = tiles_t * 2.0 - 1.0
 
     with torch.no_grad():
-        with torch.autocast(device_type=_HISTDIST_DEVICE.type, dtype=pt_dtype):
+        with torch.autocast(
+            device_type=_HISTDIST_DEVICE.type,
+            dtype=pt_dtype,
+            enabled=(_HISTDIST_DEVICE.type == "cuda"),
+        ):
             pred_t = _HISTDIST_PIPELINE.generate(
                 tiles_t,
                 num_steps_inversion=num_steps_inversion,

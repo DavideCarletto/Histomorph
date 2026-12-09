@@ -152,7 +152,7 @@ class SwinStainNetTrainer:
             self.accelerator.load_state(self.resume_from_checkpoint)
             custom_path = os.path.join(self.resume_from_checkpoint, "custom_state.pt")
             if os.path.exists(custom_path):
-                custom = torch.load(custom_path, map_location=self.device)
+                custom = torch.load(custom_path, map_location=self.device, weights_only=False)
                 self.current_epoch = int(custom.get("epoch", 0))
                 self.best_val_loss = float(custom.get("best_val_loss", float("inf")))
                 if "scheduler_state" in custom:
