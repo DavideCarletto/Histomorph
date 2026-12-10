@@ -33,7 +33,7 @@ A low FID tells you that generated tiles look statistically believable as histol
 
 ### Why Patch Scores Alone Mislead
 
-In our 4-fold evaluation, SwinStainNet outperformed the other models on almost every patch-level metric (PSNR, SSIM, SCM, MAE, RMSE). Yet once its tiles were stitched into full slides, diffuse brown hallucinations across non-functional cortex ruined lesion boundaries. Patch metrics reward local texture and average color fidelity; they cannot see whether sparse diagnostic structures hold together across thousands of tiles.
+In our 4-fold evaluation, SwinStainNet outperformed the other models on almost every patch-level metric (PSNR, SSIM, SCM, MAE, RMSE). Yet once its tiles were stitched into full slides, diffuse brown hallucinations across non-functional cortex ruined lesion boundaries (see the full-slide visual comparison in [Benchmarked Architectures](models.md#what-happens-when-tiles-meet-the-whole-slide)). Patch metrics reward local texture and average color fidelity; they cannot see whether sparse diagnostic structures hold together across thousands of tiles.
 
 ## 2. Whole-Slide Clinical Evaluation
 

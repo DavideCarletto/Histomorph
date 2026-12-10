@@ -30,6 +30,10 @@ H&E and CYP11B2 IHC stains cannot be applied to the exact same physical slice of
 
 To establish pixel-level correspondence, paired slides go through a two-stage registration pipeline built on **VALIS**: rigid alignment first to fix bulk translation and rotation, followed by non-rigid warping to compensate for local tissue deformation. Two individual slides (from two different patients who kept their other slides in the cohort) had almost no overlapping tissue and diverged during non-rigid alignment. Both were excluded upstream after an automated check confirmed negligible DAB signal (below 0.02% of tissue pixels).
 
+![H&E and IHC registration before and after VALIS](../assets/examples/wsi_alignment_comparison.png)
+
+*Color overlay of a consecutive H&E and IHC slide pair before registration (left) and after VALIS rigid plus non-rigid alignment (right), where overlapping tissue contours converge before tiling.*
+
 Once aligned, slides are tiled into non-overlapping **512x512 patches** at Level 1 magnification (`0.44 µm/px`). Because CYP11B2 positivity is very sparse across an entire adrenal slide, naive random sampling would feed models almost exclusively unstained tissue. During training data preparation, each IHC patch is labeled as DAB-positive or negative using HSV thresholding on the brown signal (`H` in `[0, 30] U [170, 179]`, `S > 40`, `V` in `[20, 220]`). Patches where DAB-positive pixels exceed **2% of the tissue area** (a cutoff chosen by visual inspection around candidate margins) are marked as stained, allowing all architectures to train on balanced 50/50 stained and unstained batches.
 
 ### 2. Model Training

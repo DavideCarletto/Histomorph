@@ -17,6 +17,8 @@ We evaluated four different architectures in 4-fold cross-validation on a privat
 
 The main finding is a clear gap between patch-level metrics and whole-slide clinical usability. SwinStainNet achieves the strongest tile-level reconstruction scores (PSNR, SSIM, SCM, MAE, RMSE), yet at the WSI level it hallucinates diffuse DAB signal across non-functional tissue. UNIStainNet is the only model showing a statistically significant correlation on primary nodule diameter across all evaluated patients, though absolute error remains too high for clinical use. Secondary sub-centimeter nodules and the resulting B2Ratio break down across all four models.
 
+![Qualitative WSI comparison across all four models and folds](assets/examples/wsi_qualitative_comparison.png)
+
 All quantitative results, 4-fold tables, statistical tests, and ablations are reported in [`docs/histomorph.pdf`](docs/histomorph.pdf).
 
 ## Pipeline
@@ -29,6 +31,13 @@ The workflow goes from raw gigapixel slides to macroscopic biomarker measurement
 2. **Model training** (`src/models/`, `scripts/train/`): each architecture is trained to map H&E tiles to CYP11B2 IHC.
 3. **Whole-slide inference** (`infer.py`, `src/research/estimate/`): trained models process full gigapixel slides using overlapping tiles with Gaussian blending, then write pyramidal `.ome.tiff` virtual IHC slides via `pyvips`.
 4. **Nodule extraction and clinical evaluation** (`scripts/eval/`): HED deconvolution isolates DAB-positive regions, extracts maximum Feret diameters for primary and secondary nodules, and compares the estimated B2Ratio against clinical ground truth.
+
+<details>
+<summary><b>Slide registration example (before vs. after VALIS)</b></summary>
+
+![H&E and IHC registration before and after VALIS](assets/examples/wsi_alignment_comparison.png)
+
+</details>
 
 <details>
 <summary><b>Architecture diagrams</b></summary>

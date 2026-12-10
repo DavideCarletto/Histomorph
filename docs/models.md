@@ -53,6 +53,10 @@ Looking at isolated `512x512` patches, all four architectures produce convincing
 
 Once thousands of predicted tiles are assembled into a full adrenal WSI, however, the four models split neatly into **two distinct macroscopic failure modes**:
 
+![Qualitative WSI comparison across all four models and folds](../assets/examples/wsi_qualitative_comparison.png)
+
+*Qualitative whole-slide comparison across the four cross-validation folds. The left two columns show input H&E and real CYP11B2 IHC (focal brown DAB nodules), followed by full-slide reconstructions from each model.*
+
 1. **Diffuse DAB hallucinations (SwinStainNet and HistDiST).** Both architectures tend to spray faint or patchy brown signal across large stretches of non-functional adrenal cortex. Locally, small pixel errors stay low (SwinStainNet actually wins nearly every patch-level score), yet at the whole-slide scale that background haze blurs real lesion borders and triggers spurious nodules.
 2. **Under-staining and missed activation (MCCL and UNIStainNet).** Both adversarial models keep background tissue cleaner, but often struggle to reach strong enough DAB intensity inside genuine aldosterone-producing zones. Real nodules end up washed out or fragmented. UNIStainNet was the only model to achieve a statistically significant correlation on primary nodule diameter across all 20 patients, yet its absolute errors still remained far too large for clinical decisions.
 
