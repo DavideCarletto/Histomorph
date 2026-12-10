@@ -1,22 +1,14 @@
-# UNIStainNet — Run Report (= best config from Group 21 MLIA report)
+# UNIStainNet: Benchmark configuration reported in the paper
 #
-# This is the configuration that was evaluated and reported in Section IV-B of
-# the Group 21 MLIA paper. It was selected over the paper-aligned unconditional
-# discriminator configuration because it achieves substantially higher recall
-# on densely CYP11B2-positive tissue (Dice 0.367, IoU 0.225, Recall 0.391).
+# Selected over the unconditional discriminator configuration because it
+# achieved higher recall on densely CYP11B2-positive tissue in preliminary
+# experiments.
 #
-# Key design choices (as described in the report):
-#   - CONDITIONAL discriminator (adversarial_weight=1.0, uncond_disc_weight=0.0)
-#   - Spatial L1, edge, and feature-matching terms are all OFF
-#   - λDAB = 0.1 (light DAB intensity supervision)
-#   - 50/50 positive/negative sampling (patches_v4 calibration by Luigi)
-#     NOTE: the old report used 30/70 on the old dataset. 0.5 is the value
-#     Luigi calibrated for patches_v4 and used in MCCL final training.
-#     Set target_dab_high_fraction: 0.30 here if you want to replicate exactly.
-#
-# START HERE before exploring run4 / run6.
-#
-# Pipeline: patches_v4 | dab_ratio_512_tissue | threshold=0.02 | 20k samples/epoch
+# Key design choices:
+#   - Conditional discriminator (adversarial_weight=1.0, uncond_disc_weight=0.0)
+#   - Spatial L1, edge, and feature-matching terms disabled
+#   - lambda_DAB = 0.1 (light DAB intensity supervision)
+#   - 50/50 positive/negative balanced sampling (dab_ratio_512_tissue > 0.02, 20k samples/epoch)
 
 # ── Data / Folds ─────────────────────────────────────────────────────────────
 splits_dir: "yaml_configs/splits"

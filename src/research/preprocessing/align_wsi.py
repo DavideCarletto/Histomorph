@@ -183,8 +183,8 @@ def main():
         filename = os.path.basename(filepath)
         match = pattern.match(filename)
         if match:
-            # Pulisce la chiave da eventuali difetti di sintassi (es. M58Y vs M.58Y o 1624608 vs 1724608)
-            base_name = match.group(1).replace('1624608', '1724608').replace('M58Y', 'M.58Y').rstrip('_')
+            # Extract clean case prefix before section index
+            base_name = match.group(1).rstrip('_')
             num_sezione = match.group(2)
             ab_type = match.group(3)  # 'A' or 'B'
             

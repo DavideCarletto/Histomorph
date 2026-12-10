@@ -1,9 +1,5 @@
-# UNIStainNet — Final Variant (single decisive attempt, replaces the old run6/dab_fix slot)
-#
-# Base: run_report.yaml (best validated config from Group 21 report: conditional disc,
-# highest DAB recall). This stacks every change identified as high-probability-of-benefit
-# from a code-level audit of src/train/UNIStainNet/trainer.py (not just the paper text) —
-# not meant to isolate single variables, meant to be the one shot that ships tonight.
+# UNIStainNet: Ablation variant combining H&E edge loss, DAB distribution losses,
+# and unconditional feature-matching on top of run_report.yaml.
 #
 # What changes vs run_report and WHY each is expected to help:
 #
@@ -27,10 +23,9 @@
 #      sub-pixel at that scale). Directly targets the diagnosed compressed/undercolored
 #      DAB dynamic range from the WSI threshold recalibration work. High confidence.
 #
-#   4. dab_sharpness_weight: 0 -> 0.25 (new, never tried in ANY run so far)
-#      Docstring: "penalizes diffuse brown, rewards membrane-localized DAB" — this is
-#      the loss built for exactly the "colora tutto di marrone diffuso" complaint. It's
-#      a per-image gradient/variance statistic, alignment-free by construction.
+#   4. dab_sharpness_weight: 0 -> 0.25 (new)
+#      Penalizes diffuse brown haze and rewards sharper, localized DAB activation
+#      via an alignment-free per-image gradient/variance statistic.
 #
 #   5. feat_match_weight: 0 -> 5.0 (new, moderate — paper uses 10.0 but paper pairs it
 #      with an unconditional disc; halved here since it's untested with a conditional

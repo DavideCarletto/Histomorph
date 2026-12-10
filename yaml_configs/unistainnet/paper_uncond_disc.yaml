@@ -1,15 +1,10 @@
-# UNIStainNet — Paper Original (unconditional discriminator)
+# UNIStainNet: Paper Original (unconditional discriminator)
 #
-# This is the configuration prescribed by the UNIStainNet paper (arXiv:2603.12716).
-# Uses an UNCONDITIONAL discriminator (IHC-only input) as the paper argues that
-# a conditional disc on misaligned H&E/IHC pairs learns to accept spatial
-# inconsistency as "real". Paper loss weights: λFM=10, λL1=1, λedge=0.5, λDAB=0.2.
-#
-# NOTE: in your Group 21 report you tested this vs. the conditional-disc config
-# (run_report.yaml) and found run_report had substantially higher DAB recall.
-# Train run_report first. Use this only to verify if patches_v4 changes the outcome.
-#
-# Paper reference: UNIStainNet (arXiv:2603.12716v1)
+# Configuration following the upstream UNIStainNet paper (arXiv:2603.12716).
+# Uses an unconditional discriminator (IHC-only input) to tolerate residual
+# H&E/IHC misalignment, with paper loss weights (lambda_FM=10, lambda_L1=1,
+# lambda_edge=0.5, lambda_DAB=0.2). See run_report.yaml for the conditional-
+# discriminator setup reported in the HistoMorph benchmark.
 
 # ── Data / Folds ─────────────────────────────────────────────────────────────
 splits_dir: "yaml_configs/splits"

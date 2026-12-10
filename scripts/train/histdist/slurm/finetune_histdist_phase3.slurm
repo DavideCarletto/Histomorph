@@ -34,7 +34,7 @@ module load openmpi/5.0.7_gcc12
 # ==========================================
 # 1. ENVIRONMENT SETUP
 # ==========================================
-source $HOME/fede/histomorph/.venv/bin/activate
+source "${PROJECT_DIR:-$SLURM_SUBMIT_DIR}/.venv/bin/activate"
 
 if [ -f "$SLURM_SUBMIT_DIR/.env" ]; then
     set -a; source "$SLURM_SUBMIT_DIR/.env"; set +a

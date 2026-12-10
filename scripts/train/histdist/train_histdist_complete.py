@@ -10,7 +10,7 @@ Features:
 Usage:
   accelerate launch scripts/train/histdist/train_histdist_complete.py \
       --config yaml_configs/histdist/histdist_experiment.yaml \
-      dataset_root=/data/MIST fold=0 phikon_cache_dir=/cache/phikon
+      dataset_root=/path/to/data/patched fold=0 phikon_cache_dir=/path/to/phikon_cache
 """
 
 import os

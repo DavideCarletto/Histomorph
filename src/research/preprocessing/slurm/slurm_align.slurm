@@ -19,7 +19,7 @@ module purge
 module load openmpi/5.0.7_gcc12
 
 # Environment paths
-DATA_SRC="$SCRATCH_FLASH/$USER/dataset/CYP11B2-07-2026/"
+DATA_SRC="${DATA_SRC:-$SCRATCH_FLASH/$USER/dataset/raw_wsi}"
 DATA_OUT="$SCRATCH_FLASH/$USER/dataset/processed/aligned"
 
 # Navigate to the repository root

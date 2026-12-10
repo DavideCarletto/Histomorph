@@ -23,7 +23,7 @@ mkdir -p logs
 # ==========================================
 # 1. ENVIRONMENT AND TOKEN SETUP
 # ==========================================
-source $HOME/fede/histomorph/.venv/bin/activate
+source "${PROJECT_DIR:-$SLURM_SUBMIT_DIR}/.venv/bin/activate"
 
 if [ -f "$SLURM_SUBMIT_DIR/.env" ]; then
     set -a
