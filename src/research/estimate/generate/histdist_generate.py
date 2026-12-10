@@ -4,6 +4,7 @@ NumPy -> Torch -> NumPy conversions for the WSI pipeline.
 """
 from __future__ import annotations
 
+import os
 import torch
 import numpy as np
 from PIL import Image
@@ -19,6 +20,9 @@ def load_histdist(checkpoint_dir: str, phikon_cache_dir: str | None = None, **kw
     that generate_histdist() has zero filesystem or transformer overhead per batch.
     """
     global _HISTDIST_PIPELINE, _HISTDIST_DEVICE
+
+    if not os.path.isdir(checkpoint_dir):
+        raise FileNotFoundError(f"HistDiST checkpoint directory not found: {checkpoint_dir}")
 
     from accelerate import Accelerator
     from src.models.histdist.pipeline import HistDiSTPipeline
@@ -41,7 +45,6 @@ def load_histdist(checkpoint_dir: str, phikon_cache_dir: str | None = None, **kw
     
     device = torch.device(kwargs["device"]) if kwargs.get("device") else accelerator.device
 
-    import os
     if device.type == "cuda" and os.environ.get("HISTDIST_NO_COMPILE", "0") != "1":
         print("[3.5/7] Compiling UNet with torch.compile for faster inference...", flush=True)
         from torch import _dynamo

@@ -117,8 +117,15 @@ def get_precision():
 
 
 def run_training(cfg: DictConfig):
+    load_dotenv()
     if cfg.dataset_root is None:
-        raise ValueError("dataset_root must be specified via YAML or CLI: dataset_root=/path/to/data")
+        env_dataset = os.environ.get("DATASET_PATH")
+        if env_dataset:
+            cfg.dataset_root = env_dataset
+    if cfg.dataset_root is None:
+        raise ValueError("dataset_root must be specified via YAML, CLI (dataset_root=/path/to/data), or DATASET_PATH env var")
+    if cfg.checkpoint_dir is None:
+        raise ValueError("checkpoint_dir must be specified via YAML or CLI (checkpoint_dir=/path/to/checkpoints)")
 
     # 1. Resolve fold name and splits YAML path
     fold_str = str(cfg.fold).strip()
@@ -139,6 +146,7 @@ def run_training(cfg: DictConfig):
 
     # 2. Associate save dir and W&B run name with the fold
     checkpoint_dir = os.path.join(cfg.checkpoint_dir, fold_name)
+    os.makedirs(checkpoint_dir, exist_ok=True)
     run_name = f"{cfg.run_name}_{fold_name}"
 
     print(f"📁 Fold: {fold_name} | Splits config: {splits_config_path}")
@@ -229,5 +237,4 @@ def run_training(cfg: DictConfig):
 
 if __name__ == "__main__":
     cfg_arg = load_config(sys.argv[1:])
-    os.makedirs(os.path.join(cfg_arg.checkpoint_dir, str(cfg_arg.fold)), exist_ok=True)
     run_training(cfg_arg)

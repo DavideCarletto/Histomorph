@@ -36,23 +36,23 @@ To establish pixel-level correspondence, paired slides go through a two-stage re
 
 Once aligned, slides are tiled into non-overlapping **512x512 patches** at Level 1 magnification (`0.44 µm/px`). Because CYP11B2 positivity is very sparse across an entire adrenal slide, naive random sampling would feed models almost exclusively unstained tissue. During training data preparation, each IHC patch is labeled as DAB-positive or negative using HSV thresholding on the brown signal (`H` in `[0, 30] U [170, 179]`, `S > 40`, `V` in `[20, 220]`). Patches where DAB-positive pixels exceed **2% of the tissue area** (a cutoff chosen by visual inspection around candidate margins) are marked as stained, allowing all architectures to train on balanced 50/50 stained and unstained batches.
 
-Each preprocessing stage writes a predictable directory layout consumed by the next step (using generic `CASE_XXX` placeholders):
+Each preprocessing stage writes a predictable directory layout consumed by the next step (using generic `CASE001` placeholders):
 
 ```text
 data/
 ├── raw_wsi/
-│   ├── CASE_001__1A.ADR.H&E.ndpi
-│   └── CASE_001__1B.ADR.CYP11B2.ndpi
-├── aligned/registered/CASE_001__1/
-│   ├── CASE_001__1A.ADR.H&E.ome.tiff
-│   └── CASE_001__1B.ADR.CYP11B2.ome.tiff
+│   ├── CASE001__1A.ADR.H&E.ndpi
+│   └── CASE001__1B.ADR.CYP11B2.ndpi
+├── aligned/registered/CASE001__1/
+│   ├── CASE001__1A.ADR.H&E.ome.tiff
+│   └── CASE001__1B.ADR.CYP11B2.ome.tiff
 └── patched/
-    ├── HE/CASE_001__1/patch_0001.png
-    ├── IHC/CASE_001__1/patch_0001.png
-    └── CASE_001__1_stats.csv
+    ├── HE/CASE001__1/CASE001__1_y0_x0.png
+    ├── IHC/CASE001__1/CASE001__1_y0_x0.png
+    └── CASE001__1_stats.csv
 ```
 
-The `*_stats.csv` files store per-patch tissue coverage and DAB positivity ratios, while fold definitions (`yaml_configs/splits/fold_<i>.yaml`) list `pair_id` entries (`CASE_001__1`, `CASE_002__1`, and so on) under `train`, `val`, and `test`.
+The `*_stats.csv` files store per-patch tissue coverage and DAB positivity ratios, while fold definitions (`yaml_configs/splits/fold_<i>.yaml`) list `pair_id` entries (`CASE001__1`, `CASE002__1`, and so on) under `train`, `val`, and `test`.
 
 ### 2. Model Training
 

@@ -77,15 +77,18 @@ def main():
                 **res["slide_metadata"],
             })
             
-            # Extract case ID from the filename or path
+            # Extract patient ID from the slide filename
+            # Supports both "<PATIENT_ID>__<SECTION>..." (e.g. CASE001__1A.ADR.H&E.ome.tiff)
+            # and legacy underscore-delimited 3-part prefixes.
             filename = os.path.basename(p)
-            # Example: CASE_001.__1A.ADR.H&E_.ome.tiff
-            # Patient ID prefix extracted from the slide filename
-            parts = filename.split('_')
-            if len(parts) >= 3:
-                patient_id = f"{parts[0]}_{parts[1]}_{parts[2]}"
+            if "__" in filename:
+                patient_id = filename.split("__", 1)[0].rstrip(".")
             else:
-                patient_id = filename
+                parts = filename.split('_')
+                if len(parts) >= 3:
+                    patient_id = f"{parts[0]}_{parts[1]}_{parts[2]}"
+                else:
+                    patient_id = filename
                 
             if patient_id not in patient_nodules:
                 patient_nodules[patient_id] = []

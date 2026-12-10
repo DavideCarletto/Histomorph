@@ -107,7 +107,7 @@ def main():
     if args.num_epochs:     cfg.num_epochs     = args.num_epochs
 
     dataset_root = args.dataset_root or cfg.dataset_root or os.environ.get("DATASET_PATH")
-    if not dataset_root:
+    if not dataset_root and not args.smoke:
         raise EnvironmentError(
             "dataset_root not set. Pass --dataset_root, set DATASET_PATH, or fill it in the YAML."
         )
@@ -149,20 +149,13 @@ def main():
     if args.smoke:
         # Smoke: use a tiny in-memory dataset — no real patches needed.
         from torch.utils.data import TensorDataset, DataLoader
-        def _fake_batch():
-            return {
-                "he":        torch.rand(2, 3, 512, 512),
-                "ihc":       torch.rand(2, 3, 512, 512),
-                "label":     torch.zeros(2, dtype=torch.long),
-                "is_stained": torch.zeros(2, dtype=torch.bool),
-            }
         class _FakeDataset(torch.utils.data.Dataset):
             def __init__(self, n):
                 self.n = n
                 self.samples = [{"class_label": 0}] * n
             def __len__(self): return self.n
             def __getitem__(self, i):
-                return {"he": torch.rand(3,512,512), "ihc": torch.rand(3,512,512),
+                return {"HE": torch.rand(3, 512, 512), "IHC": torch.rand(3, 512, 512),
                         "label": torch.tensor(0), "is_stained": torch.tensor(False)}
             def get_sample_weights(self, **kw): return [1.0] * self.n
         train_ds = _FakeDataset(cfg.max_train_samples or 20)

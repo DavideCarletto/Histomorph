@@ -13,8 +13,11 @@ FEATURES = ("area", "perimeter", "eccentricity", "solidity", "circularity")
 
 
 def patient_id_from_case_id(case_id: str) -> str:
-    parts = str(case_id).split("_")
-    return "_".join(parts[:3]) if len(parts) >= 3 else str(case_id)
+    name = str(case_id)
+    if "__" in name:
+        return name.split("__", 1)[0].rstrip(".")
+    parts = name.split("_")
+    return "_".join(parts[:3]) if len(parts) >= 3 else name
 
 
 def _pearson_from_sums(n, sx, sy, sxx, syy, sxy):

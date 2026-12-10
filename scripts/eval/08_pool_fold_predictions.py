@@ -39,7 +39,9 @@ def main():
             pooled[pid] = patient
         print(f"{fy}: {len(data.get('patients', []))} patients")
 
-    os.makedirs(os.path.dirname(args.output), exist_ok=True)
+    out_dir = os.path.dirname(args.output)
+    if out_dir:
+        os.makedirs(out_dir, exist_ok=True)
     with open(args.output, "w") as f:
         yaml.dump({"patients": list(pooled.values())}, f, sort_keys=False)
 

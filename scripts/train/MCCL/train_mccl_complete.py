@@ -132,7 +132,11 @@ def _fold_name_and_config(cfg: DictConfig) -> tuple[str, str]:
 
 def _validate_config(cfg: DictConfig) -> None:
     if cfg.dataset_root is None:
-        raise ValueError("dataset_root must be provided in YAML or as a CLI override")
+        env_dataset = os.environ.get("DATASET_PATH")
+        if env_dataset:
+            cfg.dataset_root = env_dataset
+    if cfg.dataset_root is None:
+        raise ValueError("dataset_root must be provided in YAML, CLI override, or DATASET_PATH env var")
     if cfg.checkpoint_dir is None:
         raise ValueError("checkpoint_dir must be provided in YAML or as a CLI override")
     if not os.path.isdir(str(cfg.dataset_root)):

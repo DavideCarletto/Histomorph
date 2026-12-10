@@ -86,8 +86,11 @@ def find_wsi_paths(input_dir: str, filename_contains: str) -> list[str]:
 
 
 def patient_id_from_filename(path: str) -> str:
-    parts = os.path.basename(path).split("_")
-    return f"{parts[0]}_{parts[1]}_{parts[2]}" if len(parts) >= 3 else os.path.basename(path)
+    name = os.path.basename(path)
+    if "__" in name:
+        return name.split("__", 1)[0].rstrip(".")
+    parts = name.split("_")
+    return f"{parts[0]}_{parts[1]}_{parts[2]}" if len(parts) >= 3 else name
 
 
 def extract_features_for_combo(dab: np.ndarray, cfg: PipelineConfig, mpp: float, level_downsample: float):
