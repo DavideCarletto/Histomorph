@@ -33,12 +33,12 @@ The workflow goes from raw gigapixel slides to macroscopic biomarker measurement
 <details>
 <summary><b>Architecture diagrams</b></summary>
 
-| MCCL | UNIStainNet |
-| :---: | :---: |
+|                  MCCL                  |                     UNIStainNet                     |
+| :------------------------------------: | :--------------------------------------------------: |
 | ![MCCL](assets/architectures/mccl.svg) | ![UNIStainNet](assets/architectures/unistainnet.svg) |
 
-| SwinStainNet | HistDiST |
-| :---: | :---: |
+|                      SwinStainNet                      |                    HistDiST                    |
+| :----------------------------------------------------: | :--------------------------------------------: |
 | ![SwinStainNet](assets/architectures/swinstainnet.svg) | ![HistDiST](assets/architectures/histdist.svg) |
 
 </details>
@@ -109,15 +109,17 @@ python infer.py \
 ### Preprocessing, Training, and Evaluation
 
 1. **Registration, patching, and splits** (`src/research/preprocessing/`):
+
    ```bash
    python src/research/preprocessing/align_wsi.py --help
    python src/research/preprocessing/align_wsi_non_rigid.py --help
    python src/research/preprocessing/extract_patches.py --help
    python src/research/preprocessing/make_splits.py --help
    ```
-   When running VALIS on GPU, apply the upstream compatibility patch first with `python scripts/setup/fix_valis_bug.py`.
 
+   When running VALIS on GPU, apply the upstream compatibility patch first with `python scripts/setup/fix_valis_bug.py`.
 2. **Training** (`scripts/train/`):
+
    ```bash
    # UNIStainNet (PyTorch Lightning)
    python scripts/train/UNIStainNet/train.py \
@@ -128,10 +130,17 @@ python infer.py \
      scripts/train/MCCL/train_mccl_complete.py \
      --config yaml_configs/mccl/mccl_experiment.yaml
    ```
-
 3. **4-fold evaluation** (`scripts/eval/`):
+
    - Patch metrics: `01_run_inference.py` followed by `02_full_eval.py`.
    - WSI clinical metrics: `03_run_wsi_inference.py`, `04_run_nodule_extraction.py`, `07_optimize_thresholds.py`, `08_pool_fold_predictions.py`, and `05_wsi_eval.py`.
+
+## Documentation
+
+- [Paper (`docs/histomorph.pdf`)](docs/histomorph.pdf): Full study with 4-fold benchmark tables, statistical tests, qualitative WSI figures, and architecture appendices.
+- [Clinical Context and End-to-End Pipeline](docs/pipeline.md): Medical background on Primary Aldosteronism, cohort splitting, slide registration, streaming WSI synthesis, and nodule extraction.
+- [Benchmarked Architectures](docs/models.md): Conceptual comparison of MCCL, UNIStainNet, SwinStainNet, and HistDiST, along with their slide-level failure modes.
+- [Evaluation Metrics](docs/metrics.md): Plain-language guide to the patch-level and whole-slide clinical metrics reported in the paper.
 
 ## Repository Layout
 
@@ -148,7 +157,7 @@ HistoMorph/
 ├── weights/            # Local model checkpoints (gitignored)
 ├── data/               # Input slides and tiles (gitignored)
 ├── outputs/            # Generated predictions (gitignored)
-├── docs/               # Final report (histomorph.pdf) and metric notes
+├── docs/               # Paper (histomorph.pdf) and companion guides
 └── assets/             # Architecture diagrams and public examples
 ```
 
